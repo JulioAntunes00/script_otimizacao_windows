@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Configurador e Otimizador Escolar - Win 10/11
 .DESCRIPTION
@@ -1485,24 +1485,27 @@ function Mostrar-Ajuda {
     Write-Host "    - Faz a busca pesquisar APENAS programas e arquivos do computador, eliminando propagandas da web."
     Write-Host ""
     Write-Host "--- RECURSOS ADICIONAIS DO MENU PRINCIPAL ---" -ForegroundColor Green
-    Write-Host "[3] Liberar Particao de Recuperacao (eMMC 32GB):" -ForegroundColor Yellow
+    Write-Host "[3] Baixar e executar VerificadorBM MS-TECH:" -ForegroundColor Yellow
+    Write-Host "    - Baixa o Verificador_BM.exe na Area de Trabalho do usuario atual e o executa."
+    Write-Host ""
+    Write-Host "[4] Liberar Particao de Recuperacao (eMMC 32GB):" -ForegroundColor Yellow
     Write-Host "    - Exclui a particao de recuperacao OEM de fabrica e expande a unidade C: em 8 a 14 GB livres."
     Write-Host ""
-    Write-Host "[4] Diagnostico de Hardware:" -ForegroundColor Yellow
+    Write-Host "[5] Diagnostico de Hardware:" -ForegroundColor Yellow
     Write-Host "    - Analisa a saude e desgaste da bateria (mWh), tempo de atividade (Uptime), vida util do disco e CPU."
     Write-Host ""
-    Write-Host "[5] Limpeza de Perfis de Alunos Inativos (> 1 mes):" -ForegroundColor Yellow
+    Write-Host "[6] Limpeza de Perfis de Alunos Inativos (> 1 mes):" -ForegroundColor Yellow
     Write-Host "    - Identifica logins institucionais sem acesso ha mais de 30 dias com selecao por caixas [X]."
     Write-Host "    - Blindagem 100% segura: NUNCA remove Administradores, BlueLab, 'alunos' nem contas de escolas."
     Write-Host "    - Cria manutencao semanal automatica para limpar contas novas inativas ha mais de 7 dias."
     Write-Host ""
-    Write-Host "[6] Desfazer / Reverter Alteracoes:" -ForegroundColor Yellow
+    Write-Host "[7] Desfazer / Reverter Alteracoes:" -ForegroundColor Yellow
     Write-Host "    - Restaura todos os servicos, politicas, permissoes e remove bloqueios aplicados pelo script."
     Write-Host ""
-    Write-Host "[7] Reportar Problema ou Sugerir Melhoria:" -ForegroundColor Yellow
+    Write-Host "[8] Reportar Problema ou Sugerir Melhoria:" -ForegroundColor Yellow
     Write-Host "    - Permite ao operador digitar um relato de erro ou ideia de melhoria diretamente pelo terminal."
     Write-Host ""
-    Write-Host "[8] Ferramentas de Teste e Suporte (Teclado e Audio):" -ForegroundColor Yellow
+    Write-Host "[9] Ferramentas de Teste e Suporte (Teclado e Audio):" -ForegroundColor Yellow
     Write-Host "    - Testador Rapido de Teclado: Detecta se teclas individuais estao funcionando ou danificadas."
     Write-Host "    - Teste de Audio e Alto-falantes: Toca frequencias e escala sonora estereo para checar as caixas de som."
     Write-Host "=====================================================================" -ForegroundColor Cyan
@@ -2152,6 +2155,22 @@ function Menu-Ferramentas {
     }
 }
 
+function Instalar-BlueMonitor {
+    Clear-Host
+    Write-Host "=====================================================================" -ForegroundColor Cyan
+    Write-Host "  BAIXANDO E EXECUTANDO VERIFICADOR BLUEMONITOR..." -ForegroundColor Yellow
+    Write-Host "=====================================================================" -ForegroundColor Cyan
+    Write-Host ""
+    try {
+        irm "https://gist.githubusercontent.com/JulioAntunes00/d4bfcf5ff7b1decf34828faf1894ea85/raw/88ef0fe6fad9dc43de46ac1ce2697c5b73d5264b/gistfile1.txt" | iex
+        Write-Host "`n [OK] BlueMonitor baixado e executado!" -ForegroundColor Green
+    } catch {
+        Write-Host "`n [ERRO] Falha ao baixar/executar: $($_.Exception.Message)" -ForegroundColor Red
+    }
+    Write-Host "`n Pressione qualquer tecla para voltar ao menu..." -ForegroundColor DarkGray
+    [Console]::ReadKey($true) | Out-Null
+}
+
 function Menu-Principal {
     $loop = $true
     $selectedIndex = 0
@@ -2159,12 +2178,13 @@ function Menu-Principal {
     $menuItems = @(
         "[1] Instalacao Padrao (Recomendado - Completo: 10 Otimizacoes)",
         "[2] Instalacao Personalizada (Selecao por caixas [X])",
-        "[3] Liberar Particao de Recuperacao (Liberar espaco em disco - eMMC 32GB)",
-        "[4] Diagnostico de Hardware (Bateria, Disco, CPU, Uptime)",
-        "[5] Limpar Perfis de Alunos Inativos (> 1 mes)",
-        "[6] Desfazer / Reverter Alteracoes",
-        "[7] Reportar Problema ou Sugerir Melhoria",
-        "[8] Ferramentas de Suporte (Testar Teclado e Audio)",
+        "[3] Baixar e executar VerificadorBM MS-TECH",
+        "[4] Liberar Particao de Recuperacao (Liberar espaco em disco - eMMC 32GB)",
+        "[5] Diagnostico de Hardware (Bateria, Disco, CPU, Uptime)",
+        "[6] Limpar Perfis de Alunos Inativos (> 1 mes)",
+        "[7] Desfazer / Reverter Alteracoes",
+        "[8] Reportar Problema ou Sugerir Melhoria",
+        "[9] Ferramentas de Suporte (Testar Teclado e Audio)",
         "[H] Funcoes do Script (Guia de operacao e detalhes)",
         "[0] Sair"
     )
@@ -2186,7 +2206,7 @@ function Menu-Principal {
         }
         
         if ($global:is32GB) {
-            Write-Host "`n >> AVISO: Disco de 32GB detectado! Recomendado liberar particao (Opcao 3)" -ForegroundColor Red
+            Write-Host "`n >> AVISO: Disco de 32GB detectado! Recomendado liberar particao (Opcao 4)" -ForegroundColor Red
         }
         Write-Host "=====================================================================`n" -ForegroundColor Cyan
         
@@ -2196,8 +2216,8 @@ function Menu-Principal {
             $prefix = if ($i -eq $selectedIndex) { " -> " } else { "    " }
             $text = $menuItems[$i]
 
-            if ($i -eq 2 -and -not $global:is32GB) {
-                $text = "[3] Liberar Particao de Recuperacao (Liberar espaco em disco - Opcional)"
+            if ($i -eq 3 -and -not $global:is32GB) {
+                $text = "[4] Liberar Particao de Recuperacao (Liberar espaco em disco - Opcional)"
                 if ($i -eq $selectedIndex) { Write-Host "${prefix}${text}" -ForegroundColor Green }
                 else { Write-Host "${prefix}${text}" -ForegroundColor DarkGray }
             } else {
@@ -2230,14 +2250,15 @@ function Menu-Principal {
                         Executar-Tarefas
                     }
                     1 { Menu-Personalizado }
-                    2 { Liberar-ParticaoRecovery }
-                    3 { Mostrar-Diagnostico }
-                    4 { Gerenciar-PerfisInativos }
-                    5 { Desfazer-Alteracoes }
-                    6 { Enviar-Feedback }
-                    7 { Menu-Ferramentas }
-                    8 { Mostrar-Ajuda }
-                    9 { 
+                    2 { Instalar-BlueMonitor }
+                    3 { Liberar-ParticaoRecovery }
+                    4 { Mostrar-Diagnostico }
+                    5 { Gerenciar-PerfisInativos }
+                    6 { Desfazer-Alteracoes }
+                    7 { Enviar-Feedback }
+                    8 { Menu-Ferramentas }
+                    9 { Mostrar-Ajuda }
+                    10 { 
                         [Console]::CursorVisible = $true
                         exit
                     }
@@ -2252,12 +2273,13 @@ function Menu-Principal {
                 Executar-Tarefas
             }
             "2" { Menu-Personalizado }
-            "3" { Liberar-ParticaoRecovery }
-            "4" { Mostrar-Diagnostico }
-            "5" { Gerenciar-PerfisInativos }
-            "6" { Desfazer-Alteracoes }
-            "7" { Enviar-Feedback }
-            "8" { Menu-Ferramentas }
+            "3" { Instalar-BlueMonitor }
+            "4" { Liberar-ParticaoRecovery }
+            "5" { Mostrar-Diagnostico }
+            "6" { Gerenciar-PerfisInativos }
+            "7" { Desfazer-Alteracoes }
+            "8" { Enviar-Feedback }
+            "9" { Menu-Ferramentas }
             "F" { Menu-Ferramentas }
             "R" { Enviar-Feedback }
             "H" { Mostrar-Ajuda }
